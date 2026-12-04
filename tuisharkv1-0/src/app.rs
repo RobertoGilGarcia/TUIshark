@@ -1,9 +1,11 @@
 use std::io;
 
+use crate::config::cargar_configuracion;
 use crate::header::CabecerasDePaquete;
 use crate::header::ElementosCabecera;
 use crate::packet::Paquete;
 use crate::ui::Regiones;
+use crate::config::Configuracion;
 
 use crossterm::event::self;
 use crossterm::event::Event;
@@ -23,6 +25,7 @@ pub struct App {
     pub estado_tabla_paquetes : TableState,
     pub estado_lista_cabeceras : ListState,
     pub cabeceras_de_paquete_seleccionado : Option<CabecerasDePaquete>,
+    pub configuracion : Configuracion,
 }
 
 impl App { // implementar rasgos
@@ -34,6 +37,7 @@ impl App { // implementar rasgos
             estado_tabla_paquetes : TableState::default(), // por defecto el seleccionado es None
             estado_lista_cabeceras : ListState::default(), // por defecto el seleccionado es None
             cabeceras_de_paquete_seleccionado : None,
+            configuracion : cargar_configuracion().unwrap_or_default(), // si hay configuracion cargada, se implementa, si no, se queda la default
         }
     }
 

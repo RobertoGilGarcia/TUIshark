@@ -6,6 +6,9 @@ mod config;
 use crate::app::App;
 use crate::packet::Paquete;
 
+#[cfg(test)]
+mod tests;
+
 use std::env;
 use pcap::Capture;
 
