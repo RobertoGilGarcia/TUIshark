@@ -26,8 +26,9 @@ use crate::packet::PaqueteEthernet;
 const REGION_PAQUETES : Regiones = Regiones::Paquetes;
 const REGION_CABECERAS : Regiones = Regiones::Cabeceras;
 
-const BLANCO_PURO : Color = Color::Rgb(255, 255, 255);
-const AZUL_SELECCIONADO : Color = Color::Blue;
+const BLANCO_PURO: Color = Color::Rgb(255, 255, 255);
+const NEGRO_PURO: Color = Color::Rgb(0, 0, 0);
+const AZUL_SELECCIONADO: Color = Color::Blue;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Regiones {
@@ -66,7 +67,7 @@ impl App {
             "Protocol",
             "Length",
             "Info",
-        ]).style(Style::default().fg(BLANCO_PURO).bg(Color::DarkGray));
+        ]).style(Style::default().fg(NEGRO_PURO).bg(Color::Rgb(211, 211, 211)));
         let mut filas_paquetes : Vec<Row> = Vec::new();
         for paquete in paquetes.iter() {
             let estilo = match configuracion.colores_protocolos.get(&paquete.protocol) {
@@ -107,7 +108,7 @@ impl App {
     pub fn dibujar_cabeceras(&mut self, area_bloque: Rect, buf: &mut Buffer) {
         if let Some(cabeceras) = &self.cabeceras_de_paquete_seleccionado {
             let mut lista_cabeceras = Self::obtener_lista_cabeceras_visibles(cabeceras);
-            lista_cabeceras = lista_cabeceras.highlight_style(Style::default().bg(Color::Blue).fg(Color::White));
+            lista_cabeceras = lista_cabeceras.highlight_style(Style::default().bg(AZUL_SELECCIONADO).fg(BLANCO_PURO));
             StatefulWidget::render(lista_cabeceras, area_bloque, buf, &mut self.estado_lista_cabeceras);
         }
     }
