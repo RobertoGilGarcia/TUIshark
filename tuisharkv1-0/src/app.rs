@@ -16,12 +16,14 @@ use ratatui::DefaultTerminal;
 use ratatui::Frame;
 use ratatui::widgets::ListState;
 use ratatui::widgets::TableState;
+use ratatui::widgets::Table;
 
 #[derive(Default)] // definimos nuesta app, variable de control para salir si pulso 'q'
 pub struct App {
     pub exit: bool,
     pub paquetes : Vec<Paquete>,
     pub region_actual : Regiones,
+    pub tabla_paquetes : Table<'static>,
     pub estado_tabla_paquetes : TableState,
     pub estado_lista_cabeceras : ListState,
     pub cabeceras_de_paquete_seleccionado : Option<CabecerasDePaquete>,
@@ -30,14 +32,17 @@ pub struct App {
 
 impl App { // implementar rasgos
     pub fn new(paquetes: Vec<Paquete>) -> App {
+        let configuracion: Configuracion = cargar_configuracion().unwrap_or_default();
+        let tabla_paquetes: Table<'static> = Self::construir_tabla_paquetes(&paquetes, &configuracion);
         App {
             exit : false, 
             paquetes : paquetes,
             region_actual : Regiones::default(), // por defecto es la region de paquetes
+            tabla_paquetes : tabla_paquetes,
             estado_tabla_paquetes : TableState::default(), // por defecto el seleccionado es None
             estado_lista_cabeceras : ListState::default(), // por defecto el seleccionado es None
             cabeceras_de_paquete_seleccionado : None,
-            configuracion : cargar_configuracion().unwrap_or_default(), // si hay configuracion cargada, se implementa, si no, se queda la default
+            configuracion : configuracion, // si hay configuracion cargada, se implementa, si no, se queda la default
         }
     }
 
@@ -151,7 +156,7 @@ impl App { // implementar rasgos
 
     pub fn handle_key_event(&mut self, key_event: KeyEvent){ // KeyCode tiene sus propios metodos para gestionar diferentes teclas
         match key_event.code {
-            KeyCode::Char('q') => self.exit(),
+            KeyCode::Char('q') | KeyCode::Char('Q')=> self.exit(),
             KeyCode::Tab => self.cambiar_region(),
             KeyCode::Down => {
                 match self.region_actual {

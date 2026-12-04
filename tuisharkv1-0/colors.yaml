@@ -1,13 +1,13 @@
 colores_protocolos:
   ARP:
     color_letra: black
-    color_fondo: yellow
+    color_fondo: "#FDFBD4"
   ICMP:
-    color_letra: green
+    color_letra: "#39FF14"
     color_fondo: black
   TCP:
     color_letra: black
-    color_fondo: green
+    color_fondo: "#C8F2B9"
   UDP:
     color_letra: white
     color_fondo: red

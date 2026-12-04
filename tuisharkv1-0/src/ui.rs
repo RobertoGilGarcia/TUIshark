@@ -16,12 +16,18 @@ use ratatui::text::Text;
 
 use ratatui::layout::{Constraint, Direction, Layout, Rect};
 
+use crate::packet::Paquete;
+use crate::config::Configuracion;
 use crate::header::CabecerasDePaquete;
 use crate::app::App;
 use crate::header::ElementosCabecera;
+use crate::packet::PaqueteEthernet;
 
 const REGION_PAQUETES : Regiones = Regiones::Paquetes;
 const REGION_CABECERAS : Regiones = Regiones::Cabeceras;
+
+const BLANCO_PURO : Color = Color::Rgb(255, 255, 255);
+const AZUL_SELECCIONADO : Color = Color::Blue;
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Default)]
 pub enum Regiones {
@@ -50,7 +56,8 @@ impl App {
         return List::new(items_lista);
     }
 
-    pub fn dibujar_paquetes(&mut self, area_bloque: Rect , buf:&mut Buffer) {
+    pub fn construir_tabla_paquetes(paquetes: &[Paquete], configuracion: &Configuracion) -> Table<'static> {
+        //let tabla : Table<'static> = 
         let banner = Row::new(vec![
             "No.",
             "Time",
@@ -59,35 +66,42 @@ impl App {
             "Protocol",
             "Length",
             "Info",
-        ]);
-
+        ]).style(Style::default().fg(BLANCO_PURO).bg(Color::DarkGray));
         let mut filas_paquetes : Vec<Row> = Vec::new();
-        for (_indice, paquete) in self.paquetes.iter().enumerate() {
+        for paquete in paquetes.iter() {
+            let estilo = match configuracion.colores_protocolos.get(&paquete.protocol) {
+                Some(colores) => Style::default().fg(colores.color_letra).bg(colores.color_fondo),
+                None => Style::default(),
+            };
             let fila = Row::new(vec![
                 Cell::from(paquete.num.to_string()),
-                Cell::from(paquete.time.as_str()),
-                Cell::from(paquete.source.as_str()),
-                Cell::from(paquete.destination.as_str()),
-                Cell::from(paquete.protocol.as_str()),
+                Cell::from(paquete.time.clone()),
+                Cell::from(paquete.source.clone()),
+                Cell::from(paquete.destination.clone()),
+                Cell::from(paquete.protocol.clone()),
                 Cell::from(paquete.length.to_string()),
-                Cell::from(paquete.info.as_str()),
-            ]);
+                Cell::from(paquete.info.clone()),
+            ]).style(estilo);
+
             filas_paquetes.push(fila);
         }
-        
-        let tabla = Table::new(
-            filas_paquetes,
-            [
-                Constraint::Length(5),
-                Constraint::Length(10),
-                Constraint::Length(18),
-                Constraint::Length(18),
-                Constraint::Length(10),
-                Constraint::Length(8),
-                Constraint::Min(10),
-            ],
-        ).header(banner).row_highlight_style(Style::default().bg(Color::Red));
-        StatefulWidget::render(tabla, area_bloque, buf, &mut self.estado_tabla_paquetes);
+        let tabla: Table<'static> = Table::new(filas_paquetes,
+        [
+            Constraint::Length(5),
+            Constraint::Length(10),
+            Constraint::Length(18),
+            Constraint::Length(18),
+            Constraint::Length(10),
+            Constraint::Length(8),
+            Constraint::Min(10),
+        ],
+        ).header(banner).row_highlight_style(Style::default().bg(AZUL_SELECCIONADO).fg(BLANCO_PURO));
+
+        return tabla;
+    }
+
+    pub fn dibujar_paquetes(&mut self, area_bloque: Rect , buf:&mut Buffer) {
+        StatefulWidget::render(&self.tabla_paquetes, area_bloque, buf, &mut self.estado_tabla_paquetes);
     }
 
     pub fn dibujar_cabeceras(&mut self, area_bloque: Rect, buf: &mut Buffer) {
