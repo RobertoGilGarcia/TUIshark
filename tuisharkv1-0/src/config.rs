@@ -20,6 +20,9 @@ pub struct Configuracion {
 
 // Deserializa color.yaml a formato Configuracion propio para poder 
 // utilizar el yaml con estructuras de datos de rust
+// Box<dyn> debido a que puede dar un error tanto en serializacion con serde o un error de
+// los errores estándar, pero el error no se sabe que tamaño tiene en tiempo de ejecucion, por eso
+// se usa el puntero inteligente Box<>
 pub fn cargar_configuracion() -> Result<Configuracion, Box<dyn std::error::Error>> {
     let fichero_configuracion: String = std::fs::read_to_string(FICHERO_COLORES)?;
     let configuracion: Configuracion = serde_yaml::from_str(&fichero_configuracion)?;
