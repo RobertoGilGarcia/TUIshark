@@ -20,13 +20,17 @@ pub struct Cabecera {
 }
 
 impl Cabecera {
+    fn construir_campos_cabecera_frame(paquete: &Paquete) -> Vec<String> {
+        let mut campos_cabecera_frame: Vec<String> = Vec::new();
+        campos_cabecera_frame.push(format!("Encapsulation type: {}", paquete.datalink));
+        campos_cabecera_frame.push(format!("Frame Number: {}", paquete.num));
+        campos_cabecera_frame.push(format!("Frame Length: {} bytes, {} bits", paquete.length, paquete.length*8));
+        campos_cabecera_frame.push(format!("[Coloring rule String : {}]", paquete.protocol));
+        return campos_cabecera_frame;
+    }
     fn construir_cabecera_frame(paquete: &Paquete) -> Cabecera {
         let titulo_cabecera_frame: String = format!("Frame {}: Packet, {} bytes on wire ({} bits), {} bytes captured ({} bits)", paquete.num, paquete.length, paquete.length*8, paquete.length, paquete.length*8);
-        let mut campos: Vec<String> = Vec::new();
-        //TEMPORAL
-        for i in 0..16 {
-            campos.push("prueba".to_string());
-        }
+        let campos: Vec<String> = Self::construir_campos_cabecera_frame(paquete);
         Cabecera {
             titulo : titulo_cabecera_frame,
             campos : campos,

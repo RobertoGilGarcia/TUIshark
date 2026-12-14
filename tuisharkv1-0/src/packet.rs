@@ -28,6 +28,7 @@ use pnet::packet::tcp::TcpPacket;
 use pnet::packet::udp::UdpPacket;
 use pnet::packet::Packet;
 
+use pcap::Linktype;
 
 #[derive(Debug, Default)]
 pub enum OperacionArp {
@@ -101,14 +102,15 @@ pub struct Paquete {
     pub protocol : String,
     pub length : usize,
     pub info : String,
-
+    
+    pub datalink: String,
     pub ethernet: PaqueteEthernet,
     pub ipv4: Option<PaqueteIpv4>, //option debido a que puede o no trabajar con IP, ARP sería None.
     pub tipo : TipoPaquete,
 }
 
 impl Paquete {
-    pub fn new(datos:&[u8], num_paquete: usize, tiempo_relativo: String ) -> Paquete {
+    pub fn new(datos:&[u8], num_paquete: usize, tiempo_relativo: String, datalink: String) -> Paquete {
         let ethernet_packet = EthernetPacket::new(datos).unwrap();
         let datos_ethernet : PaqueteEthernet = PaqueteEthernet {
             source : ethernet_packet.get_source().to_string(),
@@ -129,6 +131,7 @@ impl Paquete {
                     ethernet: datos_ethernet,
                     ipv4 : None,
                     tipo,
+                    datalink : format!("{:?}", datalink),
                 }
             }
             EtherTypes::Ipv4 => {
@@ -167,6 +170,7 @@ impl Paquete {
                     ethernet : datos_ethernet,
                     ipv4 : Some(info_ipv4),
                     tipo,
+                    datalink : format!("{:?}", datalink),
                 }
             }
             _ => {return Paquete::default();} // en caso de necesitar mas protocolos se añaden aqui para construir los diferentes paquetes de cada protocolo

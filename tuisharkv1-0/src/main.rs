@@ -30,6 +30,9 @@ fn main() -> Result<(), String> {
 
     // Tiempo absoluto del primer paquete
     let mut primer_tiempo_paquetes: Option<i64> = None;
+
+    // Tipo de encapsulamiento común a toda la captura.
+    let datalink = captura.get_datalink().get_description().unwrap_or("Unknown".to_string());
     
     while let Ok(packet) = captura.next_packet() {
         let datos: &[u8] = packet.data;
@@ -39,7 +42,7 @@ fn main() -> Result<(), String> {
         let inicio: i64 = *primer_tiempo_paquetes.get_or_insert(tiempo_actual);
         // Tiempo relativo a cada paquete, el primero seria 0.000000
         let tiempo_relativo: f64 = (tiempo_actual - inicio) as f64 / 1_000_000.0;
-        let paquete: Paquete = Paquete::new(datos, paquetes.len() + 1, format!("{:.6}", tiempo_relativo));
+        let paquete: Paquete = Paquete::new(datos, paquetes.len() + 1, format!("{:.6}", tiempo_relativo), datalink.clone());
         paquetes.push(paquete);
     }
         
