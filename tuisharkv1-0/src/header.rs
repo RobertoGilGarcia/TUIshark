@@ -43,8 +43,8 @@ impl Cabecera {
 
     fn construir_campos_cabecera_ethernet(paquete: &Paquete) -> Vec<String> {
         let mut campos_cabecera_ethernet: Vec<String> = Vec::new();
-        campos_cabecera_ethernet.push(format!("Destination: {}", paquete.destination));
-        campos_cabecera_ethernet.push(format!("Source: {}", paquete.source));
+        campos_cabecera_ethernet.push(format!("Destination: {}", paquete.ethernet.destination));
+        campos_cabecera_ethernet.push(format!("Source: {}", paquete.ethernet.source));
         campos_cabecera_ethernet.push(format!("Type: {:#06x}", paquete.ethernet.tipo));
         return campos_cabecera_ethernet;
     }
