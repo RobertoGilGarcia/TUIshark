@@ -124,7 +124,7 @@ impl App {
     pub fn dibujar_bloques(&mut self, regiones: &Rc<[Rect]>, buf: &mut Buffer) {
         //PAQUETES
         let color_borde_bloque_arriba = if self.region_actual == Regiones::Paquetes {Color::Red} else {Color::default()};
-        let bloque_arriba = Block::bordered().border_style(Style::default().fg(color_borde_bloque_arriba)); // Se le puede añadir .title("PAQUETES"), pero en wireshark no hay ese nombre, son solo selectores
+        let bloque_arriba = Block::bordered().title("PAQUETES").border_style(Style::default().fg(color_borde_bloque_arriba)); // Se le puede añadir .title("PAQUETES"), pero en wireshark no hay ese nombre, son solo selectores
         let area_bloque_arriba = bloque_arriba.inner(regiones[0]);
         bloque_arriba.render(regiones[0], buf);
         self.dibujar_datos_en_bloque(area_bloque_arriba, buf, REGION_PAQUETES);
